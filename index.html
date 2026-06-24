@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#1a3a5c" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="BridlicnaRozvoz" />
+<title>BridlicnaRozvoz</title>
+<link rel="manifest" href="manifest.json" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --primary: #1a3a5c;
+    --primary-light: #e6f1fb;
+    --text: #1a1a2e;
+    --text-muted: #6b7280;
+    --border: rgba(0,0,0,0.1);
+    --green-bg: #eaf3de;
+    --green-text: #27500a;
+    --amber-bg: #faeeda;
+    --amber-text: #633806;
+    --amber-icon: #ef9f27;
+    --blue-icon: #185fa5;
+    --green-icon: #3b6d11;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1923;
+      --surface: #1c2a3a;
+      --primary: #2a5a8c;
+      --primary-light: #0c2035;
+      --text: #e8edf2;
+      --text-muted: #8fa3b8;
+      --border: rgba(255,255,255,0.1);
+      --green-bg: #173404;
+      --green-text: #c0dd97;
+      --amber-bg: #412402;
+      --amber-text: #fac775;
+      --amber-icon: #ba7517;
+      --blue-icon: #85b7eb;
+      --green-icon: #97c459;
+    }
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .app { max-width: 480px; margin: 0 auto; padding-bottom: 3rem; min-height: 100vh; }
+
+  .header {
+    background: var(--primary);
+    color: white;
+    padding: 3rem 1.25rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .header-eyebrow { font-size: 12px; opacity: 0.65; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .header-title { font-size: 22px; font-weight: 600; }
+
+  .section { padding: 0 1rem; }
+
+  .search-row { display: flex; gap: 8px; margin-bottom: 1.25rem; padding: 0 1rem; }
+  .search-input {
+    flex: 1; height: 48px; padding: 0 16px;
+    font-size: 17px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text); outline: none;
+  }
+  .search-input:focus { border-color: var(--primary); }
+  .search-input::placeholder { font-weight: 400; letter-spacing: 0.04em; color: var(--text-muted); }
+  .search-btn {
+    height: 48px; padding: 0 20px;
+    background: var(--primary); color: white;
+    border: none; border-radius: var(--radius-sm);
+    font-size: 15px; font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .search-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+  .result-header {
+    background: var(--primary); color: white;
+    padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .result-code { font-size: 20px; font-weight: 600; letter-spacing: 0.06em; flex: 1; }
+  .badge { font-size: 11px; background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 20px; }
+  .icon-btn-white {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255,255,255,0.15); border: none; color: white;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px;
+  }
+  .icon-btn-white:active { background: rgba(255,255,255,0.3); }
+
+  .result-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .info-row { display: flex; align-items: flex-start; gap: 12px; }
+  .info-icon {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .icon-blue { background: var(--primary-light); color: var(--blue-icon); }
+  .icon-green { background: var(--green-bg); color: var(--green-icon); }
+  .icon-amber { background: var(--amber-bg); color: var(--amber-icon); }
+  .info-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+  .info-value { font-size: 16px; font-weight: 500; }
+  .divider { height: 1px; background: var(--border); }
+
+  .call-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 14px;
+    background: var(--green-bg); color: var(--green-text);
+    border: none; border-radius: var(--radius-sm);
+    font-size: 16px; font-weight: 500; cursor: pointer; margin-top: 4px;
+    text-decoration: none;
+  }
+  .call-btn:active { opacity: 0.85; }
+
+  .warn-header { background: var(--amber-bg); padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .warn-icon { width: 38px; height: 38px; background: var(--amber-icon); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; flex-shrink: 0; }
+  .warn-title { font-size: 15px; font-weight: 500; color: var(--amber-text); }
+  .warn-sub { font-size: 13px; color: var(--amber-text); opacity: 0.8; margin-top: 2px; }
+
+  .edit-header { background: var(--primary-light); padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .edit-icon-circle { width: 38px; height: 38px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; flex-shrink: 0; }
+  .edit-title { font-size: 15px; font-weight: 500; color: var(--primary); }
+  .edit-sub { font-size: 13px; color: var(--blue-icon); margin-top: 2px; }
+
+  .form-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .form-field { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 13px; color: var(--text-muted); }
+  .form-input {
+    height: 44px; padding: 0 14px; font-size: 15px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text); outline: none;
+  }
+  .form-input:focus { border-color: var(--primary); }
+  .form-input[readonly] { opacity: 0.55; }
+  .save-btn {
+    height: 48px; background: var(--primary); color: white;
+    border: none; border-radius: var(--radius-sm);
+    font-size: 16px; font-weight: 500; cursor: pointer; margin-top: 4px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .save-btn:active { opacity: 0.85; }
+  .cancel-link { text-align: center; font-size: 14px; color: var(--text-muted); cursor: pointer; padding: 6px; }
+
+  .hint { font-size: 14px; color: var(--text-muted); text-align: center; padding: 2rem 1rem; line-height: 1.6; }
+
+  .list-toggle {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; padding: 12px 1rem;
+    background: none; border: none; color: var(--text-muted);
+    font-size: 14px; cursor: pointer;
+  }
+  .list-toggle .chevron { margin-left: auto; transition: transform 0.2s; }
+  .list-toggle.open .chevron { transform: rotate(180deg); }
+
+  .list-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .list-card-header { padding: 10px 16px; background: var(--bg); font-size: 13px; font-weight: 500; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+  .list-item { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 10px; }
+  .list-item:last-child { border-bottom: none; }
+  .list-main { flex: 1; cursor: pointer; min-width: 0; }
+  .list-code { font-size: 14px; font-weight: 600; color: var(--primary); letter-spacing: 0.04em; }
+  .list-person { font-size: 13px; color: var(--text-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-building { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .act-btn {
+    width: 34px; height: 34px; border: none; background: none; cursor: pointer;
+    border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--text-muted);
+  }
+  .act-btn:hover { background: var(--bg); }
+  .act-btn.del:active { color: #e24b4a; }
+  .act-btn.edit:active { color: var(--blue-icon); }
+
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: #1a1a2e; color: white;
+    padding: 11px 22px; border-radius: 22px;
+    font-size: 14px; font-weight: 500;
+    opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 999;
+    white-space: nowrap; max-width: 90vw;
+  }
+  .toast.show { opacity: 1; }
+
+  svg.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+  svg.icon.sm { width: 17px; height: 17px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-eyebrow">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      BridlicnaRozvoz
+    </div>
+    <div class="header-title">Vyhledávač středisek</div>
+  </div>
+
+  <div class="search-row">
+    <input class="search-input" id="codeInput" type="text" placeholder="NS0101" maxlength="10"
+      oninput="this.value=this.value.toUpperCase()"
+      onkeydown="if(event.key==='Enter'){this.blur();doSearch()}" autocomplete="off" autocorrect="off" spellcheck="false" />
+    <button class="search-btn" onclick="doSearch()">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Hledat
+    </button>
+  </div>
+
+  <div class="section" id="mainContent">
+    <p class="hint">Zadejte kód střediska a vyhledejte informace o doručení.</p>
+  </div>
+
+  <button class="list-toggle" id="listToggleBtn" onclick="toggleList()">
+    <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+    Zobrazit celou databázi
+    <svg class="icon chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
+  <div class="section" id="listSection" style="display:none;"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_DB = {
+  "NS0101": { building: "Budova A – přízemí", person: "Jana Nováková", phone: "604 123 456" },
+  "NS0102": { building: "Budova A – 1. patro", person: "Petr Dvořák", phone: "725 456 789" },
+  "NS0201": { building: "Budova B – přízemí", person: "Marie Horáčková", phone: "603 789 012" },
+  "NS0202": { building: "Budova B – 2. patro", person: "Tomáš Kratochvíl", phone: "734 234 567" },
+  "VS0101": { building: "Výroba – hala 1", person: "Lukáš Procházka", phone: "605 345 678" },
+  "VS0102": { building: "Výroba – hala 2", person: "Alena Šimková", phone: "728 678 901" },
+};
+function loadDB() {
+  try { const s = localStorage.getItem('bridlicna_db'); if (s) return JSON.parse(s); } catch(e) {}
+  return Object.assign({}, DEFAULT_DB);
+}
+function saveDB(db) { try { localStorage.setItem('bridlicna_db', JSON.stringify(db)); } catch(e) {} }
+let db = loadDB();
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+const iconPencil = `<svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+const iconPkg = `<svg class="icon" viewBox="0 0 24 24"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
+const iconBldg = `<svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M8 21V12h8v9"/><path d="M8 7h.01M12 7h.01M16 7h.01M8 11h.01M16 11h.01"/></svg>`;
+const iconUser = `<svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+const iconPhone = `<svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+const iconPhoneCall = `<svg class="icon" viewBox="0 0 24 24"><path d="M15.05 5A5 5 0 0 1 19 8.95M15.05 1A9 9 0 0 1 23 8.94m-1 7.98v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+const iconWarn = `<svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+const iconPlus = `<svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+const iconCheck = `<svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+const iconTrash = `<svg class="icon sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+const iconEdit = `<svg class="icon sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+
+function doSearch() {
+  const code = document.getElementById('codeInput').value.trim().toUpperCase();
+  if (!code) return;
+  showResult(code);
+}
+
+function showResult(code) {
+  const content = document.getElementById('mainContent');
+  if (db[code]) {
+    const e = db[code];
+    const tel = e.phone.replace(/\s/g,'');
+    content.innerHTML = `
+      <div class="card">
+        <div class="result-header">
+          ${iconPkg}
+          <span class="result-code">${code}</span>
+          <span class="badge">Nalezeno</span>
+          <button class="icon-btn-white" onclick="showEditForm('${code}')" aria-label="Upravit">
+            ${iconPencil}
+          </button>
+        </div>
+        <div class="result-body">
+          <div class="info-row">
+            <div class="info-icon icon-blue">${iconBldg}</div>
+            <div><div class="info-label">Budova / umístění</div><div class="info-value">${e.building}</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="info-row">
+            <div class="info-icon icon-green">${iconUser}</div>
+            <div><div class="info-label">Kontaktní osoba</div><div class="info-value">${e.person}</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="info-row">
+            <div class="info-icon icon-amber">${iconPhone}</div>
+            <div><div class="info-label">Telefon</div><div class="info-value">${e.phone}</div></div>
+          </div>
+          <a class="call-btn" href="tel:${tel}">${iconPhoneCall} Zavolat ${e.person}</a>
+        </div>
+      </div>`;
+  } else {
+    content.innerHTML = `
+      <div class="card">
+        <div class="warn-header">
+          <div class="warn-icon">${iconWarn}</div>
+          <div>
+            <div class="warn-title">Středisko „${code}" nenalezeno</div>
+            <div class="warn-sub">Vyplňte údaje a přidejte ho do databáze</div>
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="form-field">
+            <label class="form-label">Kód střediska</label>
+            <input class="form-input" id="fCode" value="${code}" readonly />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Budova / umístění</label>
+            <input class="form-input" id="fBuilding" placeholder="Budova A – 2. patro" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Jméno příjemce</label>
+            <input class="form-input" id="fPerson" placeholder="Jan Novák" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Telefonní číslo</label>
+            <input class="form-input" id="fPhone" type="tel" placeholder="604 123 456" />
+          </div>
+          <button class="save-btn" onclick="saveNew('${code}')">${iconPlus} Přidat středisko</button>
+          <span class="cancel-link" onclick="document.getElementById('mainContent').innerHTML='<p class=\\'hint\\'>Zadejte kód střediska a vyhledejte informace o doručení.</p>'">Zrušit</span>
+        </div>
+      </div>`;
+  }
+  if (document.getElementById('listSection').style.display !== 'none') renderList();
+}
+
+function showEditForm(code) {
+  const e = db[code];
+  document.getElementById('mainContent').innerHTML = `
+    <div class="card">
+      <div class="edit-header">
+        <div class="edit-icon-circle">${iconPencil}</div>
+        <div>
+          <div class="edit-title">Upravit středisko ${code}</div>
+          <div class="edit-sub">Změny se uloží do databáze</div>
+        </div>
+      </div>
+      <div class="form-body">
+        <div class="form-field">
+          <label class="form-label">Budova / umístění</label>
+          <input class="form-input" id="eBuilding" value="${e.building}" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Jméno příjemce</label>
+          <input class="form-input" id="ePerson" value="${e.person}" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Telefonní číslo</label>
+          <input class="form-input" id="ePhone" type="tel" value="${e.phone}" />
+        </div>
+        <button class="save-btn" onclick="saveEdit('${code}')">${iconCheck} Uložit změny</button>
+        <span class="cancel-link" onclick="showResult('${code}')">Zrušit</span>
+      </div>
+    </div>`;
+}
+
+function saveEdit(code) {
+  const building = document.getElementById('eBuilding').value.trim();
+  const person = document.getElementById('ePerson').value.trim();
+  const phone = document.getElementById('ePhone').value.trim();
+  if (!building || !person || !phone) { showToast('⚠ Vyplňte všechna pole'); return; }
+  db[code] = { building, person, phone };
+  saveDB(db);
+  showToast('Změny uloženy ✓');
+  showResult(code);
+}
+
+function saveNew(code) {
+  const building = document.getElementById('fBuilding').value.trim();
+  const person = document.getElementById('fPerson').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+  if (!building || !person || !phone) { showToast('⚠ Vyplňte všechna pole'); return; }
+  db[code] = { building, person, phone };
+  saveDB(db);
+  showToast('Středisko přidáno ✓');
+  showResult(code);
+}
+
+function deleteEntry(code) {
+  if (!confirm('Smazat středisko ' + code + '?')) return;
+  delete db[code];
+  saveDB(db);
+  showToast(code + ' smazáno');
+  renderList();
+  const cur = document.getElementById('codeInput').value.trim().toUpperCase();
+  if (cur === code) document.getElementById('mainContent').innerHTML = '<p class="hint">Zadejte kód střediska a vyhledejte informace o doručení.</p>';
+}
+
+function renderList() {
+  const sec = document.getElementById('listSection');
+  const keys = Object.keys(db).sort();
+  if (!keys.length) { sec.innerHTML = '<p class="hint">Databáze je prázdná.</p>'; return; }
+  sec.innerHTML = `<div class="list-card">
+    <div class="list-card-header">Celkem středisek: ${keys.length}</div>
+    ${keys.map(k => `
+      <div class="list-item">
+        <div class="list-main" onclick="document.getElementById('codeInput').value='${k}';showResult('${k}');window.scrollTo(0,0)">
+          <div class="list-code">${k}</div>
+          <div class="list-person">${db[k].person}</div>
+          <div class="list-building">${db[k].building}</div>
+        </div>
+        <div class="list-actions">
+          <button class="act-btn edit" onclick="document.getElementById('codeInput').value='${k}';showEditForm('${k}');window.scrollTo(0,0)" aria-label="Upravit ${k}">${iconEdit}</button>
+          <button class="act-btn del" onclick="deleteEntry('${k}')" aria-label="Smazat ${k}">${iconTrash}</button>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function toggleList() {
+  const sec = document.getElementById('listSection');
+  const btn = document.getElementById('listToggleBtn');
+  if (sec.style.display === 'none') {
+    sec.style.display = 'block';
+    btn.classList.add('open');
+    renderList();
+  } else {
+    sec.style.display = 'none';
+    btn.classList.remove('open');
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  const sw = `
+    const CACHE = 'bridlicna-v1';
+    self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.add('/'))));
+    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+  `;
+  const blob = new Blob([sw], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+</script>
+</body>
+</html>
